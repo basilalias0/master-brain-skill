@@ -6,14 +6,18 @@
 // without it the most-used start tier per task is assumed.
 const fs = require('fs');
 const path = require('path');
+const { latest } = require('./route-log.cjs');
 
 const TIERS = ['T0', 'T1', 'T2', 'T3'];
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 
 function load(file) {
   if (!fs.existsSync(file)) return [];
-  return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((e) => e && TIERS.includes(e.start));
+  return latest(fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } })).filter((e) => e && TIERS.includes(e.start));
 }
+
+// All lines, as state.cjs counts them for its nudge.
+const lines = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).length : 0);
 
 // The decision-log marker for state.cjs: the highest DL number now in ACTION_LOG (0 when there is none).
 const dlMarker = (f) => { try { return require('./state.cjs').maxDl(fs.readFileSync(f, 'utf8')); } catch { return 0; } };
@@ -74,7 +78,7 @@ if (require.main === module) {
   const dir = flag('--write', null);
   if (dir) {
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, '..', 'last-run.json'), JSON.stringify({ date: new Date().toISOString().slice(0, 10), entries: load(argv[1]).length, dl: dlMarker(path.join(dir, '..', '..', 'ACTION_LOG.md')) }) + '\n');
+    fs.writeFileSync(path.join(dir, '..', 'last-run.json'), JSON.stringify({ date: new Date().toISOString().slice(0, 10), entries: lines(argv[1]), dl: dlMarker(path.join(dir, '..', '..', 'ACTION_LOG.md')) }) + '\n');
   }
   if (dir && res.proposals.length) {
     const f = path.join(dir, new Date().toISOString().slice(0, 10) + '-routing.md');

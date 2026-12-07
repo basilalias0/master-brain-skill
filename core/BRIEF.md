@@ -23,6 +23,7 @@ budget:       files read N, tool calls N (read-only about 25-40; fix worker: per
 params:       research depth | tester phase | developer mode | lean level | audit profile
 port / slot:  <dev port>; heavy slot only through scripts/lock.cjs; servers only via scripts/server.cjs start, stopped (stop <name>) before you report
 invocation:   worker (never run the Master boot)
+log:          <task type> T# <status>   (finished: copy this line into your LAST block with done or blocked as the status; add rework if you came back to the Master)
 reply:        handoffs/W-M#-n.md (LAST block on top), then SendMessage Master the RESULT (core/RESULT.md)
 ```
 

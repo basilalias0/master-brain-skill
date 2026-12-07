@@ -52,6 +52,19 @@ test('chief boot shows every LAST block; a stale digest exits 1', () => {
   assert.match(r.stdout, /digest STALE/);
 });
 
+test('boot logs finished handoffs and names recent ones without a log line; a worker boot logs nothing', () => {
+  const d = project();
+  fs.mkdirSync(path.join(d, 'handoffs'));
+  fs.writeFileSync(path.join(d, 'handoffs', 'W-M1-1.md'), 'log: bugfix T1 done\n');
+  const old = path.join(d, 'handoffs', 'W-M1-2.md');
+  fs.writeFileSync(old, 'finished, no line\n');
+  fs.utimesSync(old, Date.now() / 1000 - 86400, Date.now() / 1000 - 86400);
+  run([d, '--role', 'worker', '--self', 'W-M1-1']);
+  assert.ok(!fs.existsSync(path.join(d, 'routing-log.jsonl')));
+  assert.match(run([d]).stdout, /log: 1 recent handoffs have no log line \(W-M1-2\)/);
+  assert.match(fs.readFileSync(path.join(d, 'routing-log.jsonl'), 'utf8'), /"src":"W-M1-1\.md"/);
+});
+
 test('the improve nudge shows; bad input exits 2', () => {
   const d = project();
   fs.writeFileSync(path.join(d, 'routing-log.jsonl'), '{}\n'.repeat(11));

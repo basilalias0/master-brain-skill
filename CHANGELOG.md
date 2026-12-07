@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.12.0 (2026-12-07, from an `improve` review; 2 of 2 live workers wrote the line; not A/B tested)
+- **Finished tasks log themselves.** The review found the improvement loop had almost no real data: in four projects,
+  two logged tasks besides A/B runs, against 263 handoff files. Law 24 asked the Master to remember; now scripts do it.
+  - The brief has a `log:` line. The worker copies it into its handoff when finished: `log: bugfix T1 done`.
+  - `boot.cjs` (Master, Chief) and `cycle.cjs` run `route-log.cjs harvest`: one row per handoff, no model tokens.
+  - Boot names handoffs from the last 7 days that have no line.
+  - A row logged by hand with `from-result` wins. Reports count each handoff once.
+- `route-stats.cjs --write` now counts lines the way the nudge does, so skipped rows no longer inflate the next nudge.
+
 ## 2.11.1 (2026-12-07, bug fix)
 - **The law digest lists every law.** It stopped at law 27, so workers in a project with more laws never saw the rest
   (one project had 36). With more than 26 laws, its header says to read a law in full before work it covers.

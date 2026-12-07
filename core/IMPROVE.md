@@ -3,7 +3,8 @@
 Nothing here learns by itself. The skill improves only through evidence you approve, one change at a time.
 
 ## 1. Record (every task, no model tokens)
-When a task finishes, Master logs it from the worker's RESULT (status, rework and note are read from it):
+A finished handoff carries one line, `log: bugfix T1 done` (`T1->T2` when escalated, plus `rework` or `corrected`). `boot.cjs` and `cycle.cjs` log it; nobody runs anything. The Master adds `corrected` when the user corrected the work, and the line itself when the worker left it out.
+Only to add tokens, size or 5-hour % (they calibrate `scale.cjs` and `worker.cjs`), log from the RESULT by hand; that row wins:
 `node <skill_dir>/scripts/route-log.cjs from-result <master_dir>/handoffs/W-M#-n.md --log <master_dir>/routing-log.jsonl --task <type> --start T1 [--final T2] [--tokens N] [--size S|M|L|XL] [--pct N] [--correction yes]`
 Work without a RESULT: `route-log.cjs append` with `--result pass|fail` and the same flags.
 - `task` is a key from the routing table (lookup, plan, bugfix, build ...). `start` is the tier first tried; `final` the tier that finished it.

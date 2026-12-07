@@ -8,12 +8,14 @@
 //             this chat's permission mode (get_session self at boot); omitted = auto, which counts one more step.
 //   usage:    the TOKENS section 6 table (decisions.cjs usage-gate; --five omitted = weekly only)
 //   capacity: load and room for the open tasks (capacity.cjs load; context % = ctx / --window, default 500k)
+// It also logs finished handoffs, silently (route-log.cjs harvest).
 // Exit: 0 always, 2 bad input.
 const fs = require('fs');
 const path = require('path');
 const { due, choose } = require('./rollover.cjs');
 const { usageGate } = require('./decisions.cjs');
 const { load } = require('./capacity.cjs');
+const { harvest } = require('./route-log.cjs');
 
 const k = (n) => `${Math.round(n / 1000)}k`;
 
@@ -32,6 +34,7 @@ function cycle(dir, o) {
   if (o.week === undefined) throw new Error('--week must be the weekly % from get_usage');
   const role = o.role || 'master';
   if (!['chief', 'master'].includes(role)) throw new Error(`bad role "${role}" (chief|master)`);
+  try { harvest(dir); } catch { /* logging never stops a cycle */ }
   const at = o.at ? Number(o.at) : point(dir);
   const out = [];
   if (due(ctx, at)) {

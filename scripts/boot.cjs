@@ -2,7 +2,7 @@
 'use strict';
 // boot.cjs <master_dir> [--role chief|master|worker] [--self M3]: the whole boot bookkeeping in one call, 25 lines or
 // fewer, zero model tokens. In order: LAWS sync (outdated laws updated from the skill) and digest check, capacity check with leftover servers
-// (capacity.cjs), the extra skills line (install-skill.cjs), the status snapshot with its improve nudge (state.cjs),
+// (capacity.cjs), the extra skills line (install-skill.cjs), finished handoffs logged (route-log.cjs harvest), the status snapshot with its improve nudge (state.cjs),
 // then LAST blocks (rollover.cjs):
 //   master: masters/<self>.md (self defaults to the only masters/M*.md)   chief: masters/C1.md and every masters/M*.md
 //   worker: handoffs/<self>.md only (no snapshot: a worker reads its brief).
@@ -14,6 +14,7 @@ const { check } = require('./capacity.cjs');
 const { snapshot } = require('./state.cjs');
 const { lastBlock } = require('./rollover.cjs');
 const { listLine } = require('./install-skill.cjs');
+const { harvest } = require('./route-log.cjs');
 
 const MAX = 25;
 const read = (f) => { try { return fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'); } catch { return null; } };
@@ -61,6 +62,10 @@ function boot(dir, { role = 'master', self } = {}) {
     let skills = null;
     try { skills = listLine(dir); } catch { /* no registry: nothing to offer */ }
     if (skills) head.push(skills);
+    try {
+      const miss = harvest(dir).missing;
+      if (miss.length) head.push(`log: ${miss.length} recent handoffs have no log line (${miss.slice(0, 3).join(', ')}${miss.length > 3 ? ' ...' : ''}): for each finished one add "log: <task> T# done" (core/IMPROVE.md 1)`);
+    } catch { /* logging never stops a boot */ }
     head.push(...snapshot(dir, role === 'chief' ? 8 : 10));
   }
   const hs = histories(dir, role, self);
