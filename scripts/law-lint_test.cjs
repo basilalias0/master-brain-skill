@@ -44,6 +44,22 @@ test('digest generates one line per law with title and first sentence, and stamp
   assert.strictEqual(digestHash(dig), sha(laws));
 });
 
+test('a project with 36 laws gets all 36 in the digest; boot repairs a digest that stopped at 27', () => {
+  const { digest } = require('./law-lint.cjs');
+  const { boot } = require('./boot.cjs');
+  const d = tmp();
+  const laws = path.join(d, 'LAWS.md');
+  const dig = path.join(d, 'LAWS_DIGEST.md');
+  const count = () => fs.readFileSync(dig, 'utf8').match(/^\d+\. /gm).length;
+  fs.writeFileSync(laws, '# LAWS\n## The laws\n' + Array.from({ length: 36 }, (_, i) => `${i + 1}. **Own ${i + 1}.** Text.\n`).join(''));
+  assert.strictEqual(digest(laws, dig), 36);
+  assert.match(fs.readFileSync(dig, 'utf8'), /read that law alone in LAWS\.md/);
+  fs.writeFileSync(dig, fs.readFileSync(dig, 'utf8').split('\n').slice(0, 30).join('\n') + '\n');
+  assert.strictEqual(count(), 27);
+  boot(d);
+  assert.strictEqual(count(), 36);
+});
+
 const FX = path.join(__dirname, 'fixtures', 'onboarded', 'master-brain');
 const TEMPLATE = path.join(__dirname, '..', 'templates', 'LAWS.md');
 // The text of law n: from the line "n. " up to the next numbered law or heading; null when the law does not exist.

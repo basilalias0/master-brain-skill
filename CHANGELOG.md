@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.1 (2026-12-07, bug fix)
+- **The law digest lists every law.** It stopped at law 27, so workers in a project with more laws never saw the rest
+  (one project had 36). With more than 26 laws, its header says to read a law in full before work it covers.
+- `boot.cjs` rewrites a generated digest that has a current hash but misses laws, so existing projects repair themselves.
+
 ## 2.11.0 (2026-11-27, owner request; not A/B tested)
 - **Extra skills are offered, not hidden.** The human cannot know they exist.
   - `boot.cjs` now lists every registry skill for the Master and Chief, as installed, not installed or declined.

@@ -9,7 +9,7 @@
 // Exit: 0 ok, 1 digest stale (read the full LAWS.md), 2 bad input.
 const fs = require('fs');
 const path = require('path');
-const { digestHash, sha, sync } = require('./law-lint.cjs');
+const { digest, digestHash, digestShort, sha, sync } = require('./law-lint.cjs');
 const { check } = require('./capacity.cjs');
 const { snapshot } = require('./state.cjs');
 const { lastBlock } = require('./rollover.cjs');
@@ -33,6 +33,7 @@ function lawsLine(dir) {
     if (r.custom.length) up += (up ? '; ' : 'laws: ') + `edited by the human, not updated: ${r.custom.join(', ')} (compare with templates/LAWS.md, ask the human)`;
   } catch (e) { up = 'laws: sync skipped (' + String(e.message || e).slice(0, 80) + ')'; }
   const fresh = fs.existsSync(dig) && digestHash(dig) === sha(laws);
+  if (fresh && digestShort(laws, dig)) digest(laws, dig);
   if (up) return { ok: fresh, line: up + (fresh ? '' : '; digest STALE: read the full LAWS.md, then law-lint.cjs digest <LAWS> <DIGEST>') };
   if (fs.existsSync(dig) && digestHash(dig) === sha(laws)) return { ok: true, line: 'laws: digest ok (read LAWS_DIGEST.md)' };
   return { ok: false, line: 'laws: digest STALE: read the full LAWS.md, then law-lint.cjs digest <LAWS> <DIGEST>' };
